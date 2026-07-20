@@ -1,0 +1,30 @@
+# ====================================================================
+# ThinkForge Lite 根级 .gitignore
+# 各子目录(server/ web/)还有自己的 .gitignore,用于更细粒度的排除
+# ====================================================================
+
+# 操作系统文件
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# IDE / 编辑器
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.history/
+.cursorrules
+
+# 日志
+*.log
+logs/
+
+# 锁文件(按需保留: package-lock.json 如果用 npm 应保留,pnpm-lock.yaml 应保留)
+# 这里不排除 pnpm-lock.yaml 和 composer.lock,因为它们应该提交
+
+# 临时文件
+*.tmp
+*.bak
+*.cache
