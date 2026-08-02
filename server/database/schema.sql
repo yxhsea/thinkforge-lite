@@ -6,7 +6,7 @@
 -- 数据库: MySQL 8.0+
 -- 字符集: utf8mb4 / utf8mb4_unicode_ci
 -- 表前缀: tf_
--- 表数量: 13 张
+-- 表数量: 10 张
 --
 -- 使用方式:
 --   mysql -uroot -p < schema.sql
@@ -83,14 +83,12 @@ CREATE TABLE `tf_platform_menu` (
   `title` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '菜单标题',
   `params` json DEFAULT NULL COMMENT '路由参数(JSON对象)',
   `affix` tinyint(1) NOT NULL COMMENT '是否固定标签页(True:是 False:否)',
-  `client` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pc' COMMENT '终端(pc:管理端桌面 app:移动端)',
   `link` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '外链地址(仅type=4)',
   `is_iframe` tinyint(1) NOT NULL COMMENT '是否嵌入iframe(True:是 False:否)',
   `is_hide_tab` tinyint(1) NOT NULL COMMENT '是否隐藏标签页(True:是 False:否)',
   `active_path` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '激活菜单路径(用于高亮父级)',
   `show_badge` tinyint(1) NOT NULL COMMENT '是否显示红点角标(True:是 False:否)',
   `show_text_badge` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '文字角标内容',
-  `scope` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'tenant' COMMENT '菜单可见范围(platform:仅平台 tenant:租户可用)',
   `status` int NOT NULL COMMENT '状态(0:启动 1:停用)',
   `description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci COMMENT '备注',
   `parent_id` int DEFAULT NULL COMMENT '父菜单ID',
@@ -148,63 +146,7 @@ CREATE TABLE `tf_sys_dept` (
   KEY `ix_sys_dept_updated_time` (`updated_time`)
 ) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='部门表';
 /*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `tf_sys_dict_data`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `tf_sys_dict_data` (
-  `status` int NOT NULL COMMENT '状态(0:启动 1:停用)',
-  `description` text COLLATE utf8mb4_unicode_ci COMMENT '备注',
-  `dict_sort` int NOT NULL COMMENT '字典排序',
-  `dict_label` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '字典标签',
-  `dict_value` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '字典键值',
-  `css_class` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '样式属性',
-  `list_class` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '表格回显样式',
-  `is_default` tinyint(1) NOT NULL COMMENT '是否默认',
-  `dict_type` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '字典类型',
-  `dict_type_id` int NOT NULL COMMENT '字典类型ID',
-  `id` int NOT NULL AUTO_INCREMENT COMMENT '主键ID',
-  `uuid` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'UUID全局唯一标识',
-  `is_deleted` tinyint(1) NOT NULL DEFAULT '0' COMMENT '是否已删除(0:未删除 1:已删除)',
-  `created_time` datetime NOT NULL COMMENT '创建时间',
-  `updated_time` datetime NOT NULL COMMENT '更新时间',
-  `deleted_time` datetime DEFAULT NULL COMMENT '删除时间',
-  `tenant_id` int NOT NULL DEFAULT '1' COMMENT '租户ID(lite 固定为 1)',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `ix_sys_dict_data_uuid` (`uuid`),
-  KEY `dict_type_id` (`dict_type_id`),
-  KEY `ix_sys_dict_data_created_time` (`created_time`),
-  KEY `ix_sys_dict_data_deleted_time` (`deleted_time`),
-  KEY `ix_sys_dict_data_is_deleted` (`is_deleted`),
-  KEY `ix_sys_dict_data_tenant_id` (`tenant_id`),
-  KEY `ix_sys_dict_data_status` (`status`),
-  KEY `ix_sys_dict_data_updated_time` (`updated_time`)
-) ENGINE=InnoDB AUTO_INCREMENT=35 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='字典数据表';
-/*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `tf_sys_dict_type`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `tf_sys_dict_type` (
-  `dict_name` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '字典名称',
-  `dict_type` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '字典类型',
-  `status` int NOT NULL COMMENT '状态(0:启动 1:停用)',
-  `description` text COLLATE utf8mb4_unicode_ci COMMENT '备注',
-  `id` int NOT NULL AUTO_INCREMENT COMMENT '主键ID',
-  `uuid` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'UUID全局唯一标识',
-  `is_deleted` tinyint(1) NOT NULL DEFAULT '0' COMMENT '是否已删除(0:未删除 1:已删除)',
-  `created_time` datetime NOT NULL COMMENT '创建时间',
-  `updated_time` datetime NOT NULL COMMENT '更新时间',
-  `deleted_time` datetime DEFAULT NULL COMMENT '删除时间',
-  `tenant_id` int NOT NULL DEFAULT '1' COMMENT '租户ID(lite 固定为 1)',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `ix_sys_dict_type_uuid` (`uuid`),
-  KEY `ix_sys_dict_type_tenant_id` (`tenant_id`),
-  KEY `ix_sys_dict_type_created_time` (`created_time`),
-  KEY `ix_sys_dict_type_is_deleted` (`is_deleted`),
-  KEY `ix_sys_dict_type_updated_time` (`updated_time`),
-  KEY `ix_sys_dict_type_status` (`status`),
-  KEY `ix_sys_dict_type_deleted_time` (`deleted_time`)
-) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='字典类型表';
-/*!40101 SET character_set_client = @saved_cs_client */;
+
 DROP TABLE IF EXISTS `tf_sys_log`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -268,40 +210,7 @@ CREATE TABLE `tf_sys_notice` (
   KEY `ix_sys_notice_tenant_id` (`tenant_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='通知公告表';
 /*!40101 SET character_set_client = @saved_cs_client */;
-DROP TABLE IF EXISTS `tf_sys_params`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `tf_sys_params` (
-  `config_name` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '参数名称',
-  `config_key` varchar(500) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '参数键名',
-  `config_value` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '参数键值',
-  `config_type` tinyint(1) DEFAULT NULL COMMENT '系统内置(True:是 False:否)',
-  `status` int NOT NULL COMMENT '状态(0:启动 1:停用)',
-  `description` text COLLATE utf8mb4_unicode_ci COMMENT '备注',
-  `id` int NOT NULL AUTO_INCREMENT COMMENT '主键ID',
-  `uuid` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'UUID全局唯一标识',
-  `is_deleted` tinyint(1) NOT NULL DEFAULT '0' COMMENT '是否已删除(0:未删除 1:已删除)',
-  `created_time` datetime NOT NULL COMMENT '创建时间',
-  `updated_time` datetime NOT NULL COMMENT '更新时间',
-  `deleted_time` datetime DEFAULT NULL COMMENT '删除时间',
-  `tenant_id` int NOT NULL DEFAULT '1' COMMENT '租户ID(lite 固定为 1)',
-  `created_id` int DEFAULT NULL COMMENT '创建人ID',
-  `updated_id` int DEFAULT NULL COMMENT '更新人ID',
-  `deleted_id` int DEFAULT NULL COMMENT '删除人ID',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `ix_sys_param_uuid` (`uuid`),
-  KEY `ix_sys_param_status` (`status`),
-  KEY `ix_sys_param_tenant_id` (`tenant_id`),
-  KEY `ix_sys_param_config_type` (`config_type`),
-  KEY `ix_sys_param_is_deleted` (`is_deleted`),
-  KEY `ix_sys_param_created_time` (`created_time`),
-  KEY `ix_sys_param_updated_id` (`updated_id`),
-  KEY `ix_sys_param_updated_time` (`updated_time`),
-  KEY `ix_sys_param_created_id` (`created_id`),
-  KEY `ix_sys_param_deleted_time` (`deleted_time`),
-  KEY `ix_sys_param_deleted_id` (`deleted_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=18 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='系统参数表';
-/*!40101 SET character_set_client = @saved_cs_client */;
+
 DROP TABLE IF EXISTS `tf_sys_position`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -343,10 +252,10 @@ CREATE TABLE `tf_sys_role` (
   `order` int NOT NULL COMMENT '显示排序',
   `status` int NOT NULL COMMENT '状态(0:启动 1:停用)',
   `description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci COMMENT '备注',
-  `data_scope` int NOT NULL COMMENT '数据权限范围(1:仅本人 2:本部门 3:本部门及以下 4:全部 5:自定义)',
+  `data_scope` int NOT NULL DEFAULT '1' COMMENT '数据权限范围(1:仅本人 2:本部门 3:本部门及以下 4:全部 5:自定义)',
   `id` int NOT NULL AUTO_INCREMENT COMMENT '主键ID',
   `uuid` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'UUID全局唯一标识',
-  `is_deleted` tinyint(1) NOT NULL COMMENT '是否已删除(0:未删除 1:已删除)',
+  `is_deleted` tinyint(1) NOT NULL DEFAULT '0' COMMENT '是否已删除(0:未删除 1:已删除)',
   `created_time` datetime NOT NULL COMMENT '创建时间',
   `updated_time` datetime NOT NULL COMMENT '更新时间',
   `deleted_time` datetime DEFAULT NULL COMMENT '删除时间',
@@ -401,7 +310,7 @@ CREATE TABLE `tf_sys_user` (
   `dept_id` int DEFAULT NULL COMMENT '部门ID(lite 版无 dept 表，字段保留兼容)',
   `id` int NOT NULL AUTO_INCREMENT COMMENT '主键ID',
   `uuid` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'UUID全局唯一标识',
-  `is_deleted` tinyint(1) NOT NULL COMMENT '是否已删除(0:未删除 1:已删除)',
+  `is_deleted` tinyint(1) NOT NULL DEFAULT '0' COMMENT '是否已删除(0:未删除 1:已删除)',
   `created_time` datetime NOT NULL COMMENT '创建时间',
   `updated_time` datetime NOT NULL COMMENT '更新时间',
   `deleted_time` datetime DEFAULT NULL COMMENT '删除时间',

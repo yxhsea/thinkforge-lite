@@ -80,15 +80,6 @@
             <FaStatusTag v-if="row?.type === MenuTypeEnum.BUTTON" type="danger" label="按钮" />
             <FaStatusTag v-if="row?.type === MenuTypeEnum.EXTLINK" type="info" label="外链" />
           </template>
-          <template #client="{ row }">
-            <FaStatusTag v-if="row?.client === MenuClientEnum.PC" type="primary" label="PC" />
-            <FaStatusTag
-              v-else-if="row?.client === MenuClientEnum.APP"
-              type="success"
-              label="APP"
-            />
-            <FaStatusTag v-else type="info" :label="(row as unknown as MenuTable)?.client || '—'" />
-          </template>
           <template #icon="{ row }">
             <template v-if="row?.icon">
               <FaMenuRouteIcon :icon="row?.icon as string" :style="'vertical-align: -0.15em'" />
@@ -162,17 +153,6 @@
                 外链
               </ElRadio>
             </ElRadioGroup>
-          </template>
-
-          <!-- 终端(禁用态+提示) -->
-          <template #client>
-            <ElRadioGroup v-model="formData.client" :disabled="createParentLocked">
-              <ElRadio :value="MenuClientEnum.PC">PC 桌面</ElRadio>
-              <ElRadio :value="MenuClientEnum.APP">APP 移动</ElRadio>
-            </ElRadioGroup>
-            <ElText v-if="createParentLocked" type="info" size="small" class="block mt-1">
-              子级终端与父菜单一致
-            </ElText>
           </template>
 
           <!-- 外链地址 -->
@@ -348,7 +328,7 @@ import MenuAPI, {
   type MenuPageQuery,
   type MenuTable,
 } from "@/api/module_platform/menu";
-import { MenuClientEnum, MenuTypeEnum } from "@/enums/system/menu.enum";
+import { MenuTypeEnum } from "@/enums/system/menu.enum";
 import { formatTree } from "@utils/common";
 import { formatMenuTitle } from "@utils/navigation";
 import { useAuth } from "@/hooks/core/useAuth";
@@ -492,17 +472,6 @@ const menuDetailItems: import("@/components/others/fa-descriptions/index.vue").D
     { label: "编号", prop: "id" },
     { label: "菜单名称", prop: "name" },
     { label: "菜单类型", prop: "type", slot: "type" },
-    { label: "终端", prop: "client", slot: "client" },
-    {
-      label: "可见范围",
-      prop: "scope",
-      tag: {
-        map: {
-          platform: { type: "warning", text: "仅平台" },
-          tenant: { type: "success", text: "租户可用" },
-        },
-      },
-    },
     { label: "图标", prop: "icon", slot: "icon" },
     { label: "权限标识", prop: "permission" },
     { label: "路由名称", prop: "route_name" },
@@ -650,19 +619,6 @@ const menuDialogFormItems = computed<FormItem[]>(() => {
       type: "input",
       hidden: t !== MenuTypeEnum.MENU,
     },
-    { key: "client", label: "终端", type: "input" },
-    {
-      key: "scope",
-      label: "可见范围",
-      type: "radiogroup",
-      props: {
-        options: [
-          { label: "租户可用", value: "tenant" },
-          { label: "仅平台", value: "platform" },
-        ],
-      },
-      hidden: t === MenuTypeEnum.BUTTON,
-    },
     { key: "affix", label: "常驻标签栏", type: "input", hidden: t === MenuTypeEnum.BUTTON },
     { key: "is_hide_tab", label: "隐藏标签页", type: "input", hidden: t === MenuTypeEnum.BUTTON },
     { key: "show_badge", label: "显示红点角标", type: "input", hidden: t === MenuTypeEnum.BUTTON },
@@ -720,9 +676,7 @@ const formData = ref<MenuForm>({
   show_badge: false,
   show_text_badge: undefined,
   status: 0,
-  scope: "tenant" as "platform" | "tenant",
   description: undefined,
-  client: MenuClientEnum.PC,
 });
 
 const dialogVisible = reactive({
@@ -777,7 +731,6 @@ async function loadMenuData() {
   try {
     const res = await MenuAPI.listMenu({
       ...buildMenuListQuery(searchForm.value),
-      menu_client: "pc",
     });
     const tree = res.data.data || [];
     fullMenuTree.value = tree;
@@ -891,26 +844,6 @@ const { columnChecks, columns } = useTableColumns<MenuTable>(
         2: { type: "success", text: "菜单" },
         3: { type: "danger", text: "按钮" },
         4: { type: "info", text: "外链" },
-      },
-    },
-    {
-      prop: "client",
-      label: "终端",
-      width: 88,
-      align: "center",
-      status: {
-        pc: { type: "primary", text: "PC" },
-        app: { type: "success", text: "APP" },
-      },
-    },
-    {
-      prop: "scope",
-      label: "可见范围",
-      width: 96,
-      align: "center",
-      status: {
-        platform: { type: "warning", text: "仅平台" },
-        tenant: { type: "success", text: "租户可用" },
       },
     },
     { prop: "order", label: "排序", width: 80 },
@@ -1037,7 +970,6 @@ const rules = reactive({
   hidden: [{ required: true, message: "请选择是否隐藏", trigger: "change" }],
   always_show: [{ required: true, message: "请选择始终显示", trigger: "change" }],
   status: [{ required: true, message: "请选择状态", trigger: "change" }],
-  client: [{ required: true, message: "请选择终端", trigger: "change" }],
   redirect: [
     {
       validator: (_rule: unknown, value: string | undefined, callback: (e?: Error) => void) => {
@@ -1082,8 +1014,6 @@ const initialFormData: MenuForm = {
   show_text_badge: undefined,
   status: 0,
   description: undefined,
-  client: MenuClientEnum.PC,
-  scope: "tenant" as "platform" | "tenant",
 };
 
 const dataFormRef = ref<InstanceType<typeof FaForm> | null>(null);
@@ -1147,15 +1077,12 @@ async function handleOpenDialog(
     menuFormRenderKey.value += 1;
     if (parentRow?.id != null) {
       formData.value.parent_id = parentRow.id;
-      formData.value.client = (parentRow.client as MenuClientEnum) || "pc";
       if (parentRow.type === MenuTypeEnum.MENU) {
         createParentLocked.value = true;
         formData.value.type = MenuTypeEnum.BUTTON;
       } else if (parentRow.type === MenuTypeEnum.CATALOG) {
         formData.value.type = MenuTypeEnum.MENU;
       }
-    } else {
-      formData.value.client = "pc";
     }
   }
   dialogVisible.visible = true;

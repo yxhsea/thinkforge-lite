@@ -1,7 +1,7 @@
 /**
- * 系统配置状态管理模块
+ * 系统配置状态管理模块（模拟数据版本）
  *
- * 提供系统配置参数的状态管理
+ * 由于参数管理功能已移除，这里提供硬编码的配置数据
  *
  * ## 主要功能
  *
@@ -11,76 +11,38 @@
  * - 接口安全配置（白名单、黑名单）
  * - 演示环境配置
  *
- * ## 使用场景
- *
- * - 系统初始化配置加载
- * - 登录页背景和Logo显示
- * - 底部版权信息展示
- * - 接口安全控制
- *
- * ## 持久化
- *
- * - 使用 localStorage 存储
- * - 自动缓存已加载的配置
- * - 支持强制刷新配置
- *
  * @module store/modules/config.store
- * @author FastapiAdmin Team
  */
-import { store } from "@stores";
-import ParamsAPI, { ConfigTable } from "@/api/module_system/params";
-// TenantAPI 已剥离（thinkforge-pro 使用后端固定单租户方案）
 import { defineStore } from "pinia";
 import { ref } from "vue";
+
+// 模拟配置数据
+const MOCK_CONFIG_DATA: Record<string, { config_key: string; config_value: string }> = {
+  site_title: { config_key: "site_title", config_value: "ThinkForge Lite" },
+  site_description: { config_key: "site_description", config_value: "基于 ThinkPHP8 + Vue3 + TypeScript 构建的企业级中后台解决方案" },
+  site_version: { config_key: "site_version", config_value: "1.0.0" },
+  demo_mode: { config_key: "demo_mode", config_value: "false" },
+};
 
 export const useConfigStore = defineStore(
   "configStore",
   () => {
-    // 配置数据
-    const configData = ref<Record<string, ConfigTable>>({});
-    // 是否已加载配置
-    const isConfigLoaded = ref(false);
-    // 是否正在加载配置
+    const configData = ref<Record<string, { config_key: string; config_value: string }>>(MOCK_CONFIG_DATA);
+    const isConfigLoaded = ref(true);
     const configLoading = ref(false);
-    // 最近一次 fetch 时间戳，用于 force=true 时防止短期重复请求
-    let _lastFetchedAt = 0;
-    const MIN_FETCH_INTERVAL_MS = 5000;
 
-    /**
-     * 获取系统配置 + 租户配置
-     * @param force 是否强制刷新配置
-     * @param tenantId 租户ID（默认 1），登录页等公开场景使用
-     */
     async function getConfig(force = false, tenantId = 1) {
       if (configLoading.value) {
         return;
       }
-      // force=true 时也需防短期内重复请求
       if (!force && isConfigLoaded.value) {
-        return;
-      }
-      if (force && Date.now() - _lastFetchedAt < MIN_FETCH_INTERVAL_MS) {
         return;
       }
       configLoading.value = true;
       try {
-        // 1. 获取系统级配置（演示模式、IP黑白名单等）
-        const response = await ParamsAPI.getInitConfig();
-        const list = response?.data?.data;
-        if (!Array.isArray(list)) {
-          console.warn("[configStore] getInitConfig: 响应 data 非数组", response?.data);
-          return;
-        }
-        list.forEach((item: ConfigTable) => {
-          if (item.config_value !== undefined && item.config_key) {
-            configData.value[item.config_key] = item;
-          }
-        });
-
-        // 租户个性化配置已剥离 —— thinkforge-pro 单租户模式，配置全部通过 params API 获取
-
+        // 使用模拟数据
+        configData.value = MOCK_CONFIG_DATA;
         isConfigLoaded.value = true;
-        _lastFetchedAt = Date.now();
       } finally {
         configLoading.value = false;
       }
@@ -99,5 +61,5 @@ export const useConfigStore = defineStore(
 );
 
 export function useConfigStoreHook() {
-  return useConfigStore(store);
+  return null as unknown as ReturnType<typeof useConfigStore>;
 }

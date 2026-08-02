@@ -25,8 +25,8 @@ class MenuController
         'name', 'type', 'icon', 'order', 'permission',
         'route_name', 'route_path', 'component_path', 'redirect',
         'parent_id', 'keep_alive', 'hidden', 'always_show', 'title',
-        'params', 'affix', 'client', 'link', 'is_iframe', 'is_hide_tab',
-        'active_path', 'show_badge', 'show_text_badge', 'scope',
+        'params', 'affix', 'link', 'is_iframe', 'is_hide_tab',
+        'active_path', 'show_badge', 'show_text_badge',
         'status', 'description',
     ];
 
@@ -40,11 +40,7 @@ class MenuController
         $q = request()->get();
         $query = Menu::where('is_deleted', 0);
 
-        // 前端字段 menu_client → DB 字段 client
-        $client = (string)($q['menu_client'] ?? $q['client'] ?? '');
-        if ($client !== '') $query = $query->where('client', $client);
-
-        foreach (['status', 'type', 'scope'] as $k) {
+        foreach (['status', 'type'] as $k) {
             if (isset($q[$k]) && $q[$k] !== '') {
                 $query = $query->where($k, $q[$k]);
             }
@@ -102,10 +98,7 @@ class MenuController
         $q = $data;
         $query = Menu::where('is_deleted', 0);
 
-        $client = (string)($q['menu_client'] ?? $q['client'] ?? '');
-        if ($client !== '') $query = $query->where('client', $client);
-
-        foreach (['status', 'type', 'scope', 'parent_id'] as $k) {
+        foreach (['status', 'type', 'parent_id'] as $k) {
             if (isset($q[$k]) && $q[$k] !== '') {
                 $query = $query->where($k, $q[$k]);
             }

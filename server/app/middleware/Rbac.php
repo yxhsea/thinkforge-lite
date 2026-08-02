@@ -37,7 +37,6 @@ class Rbac
         'api/v1/system/auth/logout',
         'api/v1/system/auth/tenants',
         'api/v1/system/auth/select-tenant',
-        'api/v1/system/param/info',  // 系统参数 - 前端登录前需要读取
     ];
 
     /** 已登录即可访问 (自己管自己) */

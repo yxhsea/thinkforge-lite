@@ -123,6 +123,7 @@ class RoleController
         if ($exists) return Result::error('角色编码已存在');
 
         $row = self::pickFields($data);
+        $row['data_scope'] = $row['data_scope'] ?? 1; // 默认全部数据权限
         $row['uuid']       = self::uuid();
         $row['tenant_id']  = 1;
         $row['created_id'] = (int)($payload['sub'] ?? 0);

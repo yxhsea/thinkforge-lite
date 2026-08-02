@@ -22,7 +22,7 @@
               <img
                 v-else
                 class="w-20 h-20 object-cover border-2 border-white rounded-full"
-                src="@imgs/user/avatar.webp"
+                src="@/assets/fa_imgs/白底logo透明.png"
                 alt=""
               />
               <ElUpload

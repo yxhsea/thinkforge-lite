@@ -26,7 +26,7 @@
           <img
             v-else
             class="size-full rounded-full block"
-            src="@imgs/user/avatar.webp"
+            src="@/assets/fa_imgs/白底logo透明.png"
             alt="avatar"
           />
           <!-- 与旧版 NavbarActions.user-profile__online-indicator 一致 -->
@@ -45,7 +45,7 @@
             <img
               v-else
               class="w-10 h-10 mr-3 ml-0 overflow-hidden rounded-full float-left"
-              src="@imgs/user/avatar.webp"
+              src="@/assets/fa_imgs/白底logo透明.png"
               alt=""
             />
             <div class="w-[calc(100%-60px)] h-full">
@@ -63,27 +63,7 @@
               <FaSvgIcon icon="ri:user-line" class="mr-2 text-base" />
               <span class="text-sm">个人中心</span>
             </li>
-            <li
-              class="flex items-center p-2 mb-3 select-none rounded-md cursor-pointer last:mb-0 hover:bg-(--el-color-primary)/10"
-              @click="openParamConfig"
-            >
-              <FaSvgIcon icon="ri:settings-3-line" class="mr-2 text-base" />
-              <span class="text-sm">{{ $t("topBar.user.paramConfig") }}</span>
-            </li>
-            <li
-              class="flex items-center p-2 mb-3 select-none rounded-md cursor-pointer last:mb-0 hover:bg-(--el-color-primary)/10"
-              @click="toGithub()"
-            >
-              <FaSvgIcon icon="ri:github-line" class="mr-2 text-base" />
-              <span class="text-sm">{{ $t("topBar.user.github") }}</span>
-            </li>
-            <li
-              class="flex items-center p-2 mb-3 select-none rounded-md cursor-pointer last:mb-0 hover:bg-(--el-color-primary)/10"
-              @click="toGitee"
-            >
-              <FaSvgIcon icon="ri:git-branch-line" class="mr-2 text-base" />
-              <span class="text-sm">{{ $t("topBar.user.gitee") }}</span>
-            </li>
+            
             <li
               class="flex items-center p-2 mb-3 select-none rounded-md cursor-pointer last:mb-0 hover:bg-(--el-color-primary)/10"
               @click="lockScreen()"
@@ -102,8 +82,6 @@
         </div>
       </template>
     </ElPopover>
-
-    <FaConfigInfoDrawer v-model="paramDrawerVisible" />
   </div>
 </template>
 
@@ -112,7 +90,7 @@ import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import { ElMessageBox } from "element-plus";
 import { useUserStore } from "@stores";
-import { WEB_LINKS, mittBus } from "@utils";
+import { mittBus } from "@utils";
 
 defineOptions({ name: "FaUserMenu" });
 
@@ -122,7 +100,6 @@ const userStore = useUserStore();
 
 const { info: userInfo } = storeToRefs(userStore);
 const userMenuPopover = ref();
-const paramDrawerVisible = ref(false);
 
 const userAvatar = computed(() => {
   const a = (userInfo.value as { avatar?: string })?.avatar?.trim();
@@ -138,21 +115,8 @@ const displayName = computed(
 
 const displayEmail = computed(() => (userInfo.value as { email?: string })?.email || "");
 
-function openParamConfig(): void {
-  closeUserMenu();
-  paramDrawerVisible.value = true;
-}
-
 function goPage(path: string): void {
   router.push(path);
-}
-
-function toGithub(): void {
-  window.open(WEB_LINKS.GITHUB);
-}
-
-function toGitee(): void {
-  window.open(WEB_LINKS.GITEE);
 }
 
 function lockScreen(): void {

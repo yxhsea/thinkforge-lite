@@ -55,14 +55,12 @@ export default MenuAPI;
 
 export interface MenuPageQuery extends BaseQueryParams {
   name?: string;
-  menu_client?: "pc" | "app";
   status?: number;
   type?: number;
   permission?: string;
   route_path?: string;
   component_path?: string;
   description?: string;
-  scope?: "platform" | "tenant";
 }
 
 export interface MenuTable extends BaseType {
@@ -84,14 +82,12 @@ export interface MenuTable extends BaseType {
   params?: { key: string; value: string }[];
   affix?: boolean;
   children?: MenuTable[];
-  client?: "pc" | "app";
   link?: string;
   is_iframe?: boolean;
   is_hide_tab?: boolean;
   active_path?: string;
   show_badge?: boolean;
   show_text_badge?: string;
-  scope?: "platform" | "tenant";
   status?: number;
   description?: string;
 }
@@ -113,14 +109,12 @@ export interface MenuForm extends BaseFormType {
   title?: string;
   params?: KeyValue[];
   affix?: boolean;
-  client?: "pc" | "app";
   link?: string;
   is_iframe?: boolean;
   is_hide_tab?: boolean;
   active_path?: string;
   show_badge?: boolean;
   show_text_badge?: string;
-  scope?: "platform" | "tenant";
   status?: number;
   description?: string;
 }

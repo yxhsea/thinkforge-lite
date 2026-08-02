@@ -24,7 +24,11 @@ class Captcha
         $key = 'captcha:' . bin2hex(random_bytes(8));
         Cache::store('redis')->set($key, strtoupper($code), self::TTL);
 
-        $imgBase = self::render($code);
+        $imgBase = '';
+        // 仅在启用验证码时生成图片（GD扩展不可用时跳过）
+        if (function_exists('imagecreatetruecolor')) {
+            $imgBase = self::render($code);
+        }
 
         return [
             'enable'   => false,  // 临时关闭验证码，前端会跳过校验

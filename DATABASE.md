@@ -1,6 +1,6 @@
 # ThinkForge Lite 数据库表结构文档
 
-> 版本: 1.0.0 · 生成时间: 2026-07-20
+> 版本: 1.0.0 · 生成时间: 2026-07-28
 > Schema 源文件: `server/database/schema.sql`
 > Seed 源文件: `server/database/seed.sql`
 
@@ -18,26 +18,23 @@
 | 默认排序规则 | `utf8mb4_unicode_ci` |
 | 表前缀 | `tf_` |
 | 存储引擎 | `InnoDB` |
-| 表数量 | 13 张 |
+| 表数量 | 10 张 |
 | 租户模式 | 单租户 (tenant_id 固定为 1) |
 
 ### 1.2 表清单速查
 
 | # | 表名 | 用途 | 预置数据量 |
 | --- | --- | --- | --- |
-| 1 | `tf_platform_menu` | 平台菜单(目录/菜单/按钮/外链) | 67 |
+| 1 | `tf_platform_menu` | 平台菜单(目录/菜单/按钮/外链) | 57 |
 | 2 | `tf_sys_role` | 角色 | 1 |
 | 3 | `tf_sys_user` | 用户 | 5 |
 | 4 | `tf_sys_user_roles` | 用户-角色关联 | 0 |
 | 5 | `tf_sys_role_menus` | 角色-菜单关联 | 80 |
 | 6 | `tf_sys_dept` | 部门(树形) | 13 |
 | 7 | `tf_sys_position` | 岗位 | 6 |
-| 8 | `tf_sys_dict_type` | 字典类型 | 10 |
-| 9 | `tf_sys_dict_data` | 字典数据 | 34 |
-| 10 | `tf_sys_params` | 系统参数 | 17 |
-| 11 | `tf_sys_notice` | 通知公告 | 6 |
-| 12 | `tf_sys_log` | 操作日志(操作/登录/登出) | 0 |
-| 13 | `tf_example_demo` | 案例演示 | 6 |
+| 8 | `tf_sys_notice` | 通知公告 | 6 |
+| 9 | `tf_sys_log` | 操作日志(操作/登录/登出) | 0 |
+| 10 | `tf_example_demo` | 案例演示 | 6 |
 
 ---
 
@@ -59,16 +56,7 @@ tf_sys_role_menus              tf_sys_user_roles  ─────┘
 (role_id, menu_id)             (user_id, role_id)
 ```
 
-### 2.2 字典模型
-
-```
-tf_sys_dict_type  ──────►  tf_sys_dict_data
-   (类型 1)       1:N          (多条数据)
-   dict_type ←────────────── dict_type(冗余字段)
-   id        ←────────────── dict_type_id
-```
-
-### 2.3 关系明细
+### 2.2 关系明细
 
 | 关系 | 类型 | 说明 |
 | --- | --- | --- |
@@ -77,7 +65,6 @@ tf_sys_dict_type  ──────►  tf_sys_dict_data
 | `tf_sys_user` → `tf_sys_dept` | N:1 | `tf_sys_user.dept_id` → `tf_sys_dept.id` |
 | `tf_sys_dept` → `tf_sys_dept` | 自关联 | `parent_id` 指向父部门(树形结构) |
 | `tf_platform_menu` → `tf_platform_menu` | 自关联 | `parent_id` 指向父菜单(树形结构) |
-| `tf_sys_dict_type` → `tf_sys_dict_data` | 1:N | 通过 `dict_type_id` 关联 |
 | `tf_sys_log` → `tf_sys_user` | N:1 | `tf_sys_log.user_id` → `tf_sys_user.id` |
 
 > 注: 所有外键关系均为**逻辑外键**,数据库层未建立物理外键约束 (`FOREIGN_KEY_CHECKS=0`)。
@@ -110,14 +97,12 @@ tf_sys_dict_type  ──────►  tf_sys_dict_data
 | `title` | varchar(50) | YES | NULL | 菜单标题 |
 | `params` | json | YES | NULL | 路由参数(JSON对象) |
 | `affix` | tinyint(1) | NO | - | 是否固定标签页 |
-| `client` | varchar(20) | NO | 'pc' | 终端(pc:管理端桌面 app:移动端) |
 | `link` | varchar(500) | YES | NULL | 外链地址(仅 type=4) |
 | `is_iframe` | tinyint(1) | NO | - | 是否嵌入 iframe |
 | `is_hide_tab` | tinyint(1) | NO | - | 是否隐藏标签页 |
 | `active_path` | varchar(200) | YES | NULL | 激活菜单路径(用于高亮父级) |
 | `show_badge` | tinyint(1) | NO | - | 是否显示红点角标 |
 | `show_text_badge` | varchar(20) | YES | NULL | 文字角标内容 |
-| `scope` | varchar(20) | NO | 'tenant' | 可见范围(platform:仅平台 tenant:租户可用) |
 | `status` | int | NO | - | 状态(0:启动 1:停用) |
 | `description` | text | YES | NULL | 备注 |
 | `is_deleted` | tinyint(1) | NO | - | 是否已删除 |
@@ -136,13 +121,11 @@ tf_sys_dict_type  ──────►  tf_sys_dict_data
 - KEY `ix_platform_menu_deleted_time` (`deleted_time`)
 - KEY `ix_platform_menu_parent_id` (`parent_id`)
 
-**预置数据**: 67 条 (首页 1 + 系统 1 + 用户/角色/菜单 + 5 个模块各自的按钮组 + 案例模块 + 详情等)
+**预置数据**: 57 条 (5 基础 + 40 扩展 + 12 案例)
 
 **关键字段说明**:
 - `type`: 1=目录(CATALOG) 2=菜单(MENU) 3=按钮(BUTTON) 4=外链(EXTLINK)
 - `permission`: 权限标识串,格式为 `模块:资源:动作`,如 `module_system:user:create`
-- `scope`: `platform` 仅平台管理员可见,`tenant` 租户可用
-- `client`: 区分 PC 端与移动端菜单
 
 ---
 
@@ -158,7 +141,7 @@ tf_sys_dict_type  ──────►  tf_sys_dict_data
 | `code` | varchar(64) | NO | - | 角色编码 |
 | `order` | int | NO | - | 显示排序 |
 | `status` | int | NO | - | 状态(0:启动 1:停用) |
-| `data_scope` | int | NO | - | 数据权限范围(1:仅本人 2:本部门 3:本部门及以下 4:全部 5:自定义) |
+| `data_scope` | int | NO | 1 | 数据权限范围(1:仅本人 2:本部门 3:本部门及以下 4:全部 5:自定义) |
 | `description` | text | YES | NULL | 备注 |
 | `tenant_id` | int | NO | 1 | 租户ID(lite 固定为 1) |
 | `created_id` | int | YES | NULL | 创建人ID |
@@ -179,7 +162,7 @@ tf_sys_dict_type  ──────►  tf_sys_dict_data
 
 **关键字段说明**:
 - `code`: 角色编码(租户内唯一),用于程序内识别
-- `data_scope`: 控制数据权限范围,详见 [枚举值](#6-重要枚举值)
+- `data_scope`: 控制数据权限范围,详见 [枚举值](#5-重要枚举值)
 
 ---
 
@@ -346,136 +329,7 @@ tf_sys_dict_type  ──────►  tf_sys_dict_data
 
 ---
 
-### 3.8 `tf_sys_dict_type` 字典类型表
-
-字典分类表,用于管理枚举值的分类(如性别、状态等)。
-
-| 字段 | 类型 | Null | Default | Comment |
-| --- | --- | --- | --- | --- |
-| `id` | int | NO | AUTO_INCREMENT | 主键ID |
-| `uuid` | varchar(64) | NO | - | UUID全局唯一标识 |
-| `dict_name` | varchar(64) | NO | - | 字典名称 |
-| `dict_type` | varchar(255) | NO | - | 字典类型 |
-| `status` | int | NO | - | 状态(0:启动 1:停用) |
-| `description` | text | YES | NULL | 备注 |
-| `tenant_id` | int | NO | 1 | 租户ID(lite 固定为 1) |
-| `is_deleted` | tinyint(1) | NO | 0 | 是否已删除 |
-| `created_time` | datetime | NO | - | 创建时间 |
-| `updated_time` | datetime | NO | - | 更新时间 |
-| `deleted_time` | datetime | YES | NULL | 删除时间 |
-
-**索引**:
-- PRIMARY KEY (`id`)
-- UNIQUE KEY `ix_sys_dict_type_uuid` (`uuid`)
-- KEY `ix_sys_dict_type_tenant_id`, `ix_sys_dict_type_created_time`, `ix_sys_dict_type_is_deleted`, `ix_sys_dict_type_updated_time`, `ix_sys_dict_type_status`, `ix_sys_dict_type_deleted_time`
-
-**预置数据**: 10 条
-
-| dict_type | dict_name |
-| --- | --- |
-| `sys_user_sex` | 用户性别 |
-| `sys_yes_no` | 系统是否 |
-| `sys_common_status` | 系统状态 |
-| `sys_notice_type` | 通知类型 |
-| `sys_oper_type` | 操作类型 |
-| `sys_job_store` | 任务存储器 |
-| `sys_job_executor` | 任务执行器 |
-| `sys_job_function` | 任务函数 |
-| `sys_job_trigger` | 任务触发器 |
-| `sys_list_class` | 表格回显样式 |
-
----
-
-### 3.9 `tf_sys_dict_data` 字典数据表
-
-字典项明细表,与 `tf_sys_dict_type` 一对多关联。
-
-| 字段 | 类型 | Null | Default | Comment |
-| --- | --- | --- | --- | --- |
-| `id` | int | NO | AUTO_INCREMENT | 主键ID |
-| `uuid` | varchar(64) | NO | - | UUID全局唯一标识 |
-| `dict_type_id` | int | NO | - | 字典类型ID |
-| `dict_type` | varchar(255) | NO | - | 字典类型(冗余) |
-| `dict_label` | varchar(255) | NO | - | 字典标签 |
-| `dict_value` | varchar(255) | NO | - | 字典键值 |
-| `dict_sort` | int | NO | - | 字典排序 |
-| `css_class` | varchar(255) | YES | NULL | 样式属性 |
-| `list_class` | varchar(255) | YES | NULL | 表格回显样式 |
-| `is_default` | tinyint(1) | NO | - | 是否默认 |
-| `status` | int | NO | - | 状态(0:启动 1:停用) |
-| `description` | text | YES | NULL | 备注 |
-| `tenant_id` | int | NO | 1 | 租户ID(lite 固定为 1) |
-| `is_deleted` | tinyint(1) | NO | 0 | 是否已删除 |
-| `created_time` | datetime | NO | - | 创建时间 |
-| `updated_time` | datetime | NO | - | 更新时间 |
-| `deleted_time` | datetime | YES | NULL | 删除时间 |
-
-**索引**:
-- PRIMARY KEY (`id`)
-- UNIQUE KEY `ix_sys_dict_data_uuid` (`uuid`)
-- KEY `dict_type_id`, `ix_sys_dict_data_created_time`, `ix_sys_dict_data_deleted_time`, `ix_sys_dict_data_is_deleted`, `ix_sys_dict_data_tenant_id`, `ix_sys_dict_data_status`, `ix_sys_dict_data_updated_time`
-
-**预置数据**: 34 条 (覆盖上述 10 个字典类型)
-
-**关键字段说明**:
-- `dict_type_id`: 外键指向 `tf_sys_dict_type.id`
-- `dict_type`: 冗余字段,便于直接查询
-- `is_default`: 标识该字典项是否为该类型下的默认值
-
----
-
-### 3.10 `tf_sys_params` 系统参数表
-
-存储系统级配置参数(如登录策略、Token 过期时间等)。
-
-| 字段 | 类型 | Null | Default | Comment |
-| --- | --- | --- | --- | --- |
-| `id` | int | NO | AUTO_INCREMENT | 主键ID |
-| `uuid` | varchar(64) | NO | - | UUID全局唯一标识 |
-| `config_name` | varchar(64) | NO | - | 参数名称 |
-| `config_key` | varchar(500) | NO | - | 参数键名 |
-| `config_value` | varchar(500) | YES | NULL | 参数键值 |
-| `config_type` | tinyint(1) | YES | NULL | 系统内置(True:是 False:否) |
-| `status` | int | NO | - | 状态(0:启动 1:停用) |
-| `description` | text | YES | NULL | 备注 |
-| `tenant_id` | int | NO | 1 | 租户ID(lite 固定为 1) |
-| `created_id` | int | YES | NULL | 创建人ID |
-| `updated_id` | int | YES | NULL | 更新人ID |
-| `deleted_id` | int | YES | NULL | 删除人ID |
-| `is_deleted` | tinyint(1) | NO | 0 | 是否已删除 |
-| `created_time` | datetime | NO | - | 创建时间 |
-| `updated_time` | datetime | NO | - | 更新时间 |
-| `deleted_time` | datetime | YES | NULL | 删除时间 |
-
-**索引**:
-- PRIMARY KEY (`id`)
-- UNIQUE KEY `ix_sys_param_uuid` (`uuid`)
-- KEY `ix_sys_param_status`, `ix_sys_param_tenant_id`, `ix_sys_param_config_type`, `ix_sys_param_is_deleted`, `ix_sys_param_created_time`, `ix_sys_param_updated_id`, `ix_sys_param_updated_time`, `ix_sys_param_created_id`, `ix_sys_param_deleted_time`, `ix_sys_param_deleted_id`
-
-**预置数据**: 17 条 (关键参数如下)
-
-| config_key | 说明 |
-| --- | --- |
-| `demo_enable` | 演示模式开关 |
-| `ip_white_list` / `ip_black_list` | IP 白/黑名单 |
-| `white_api_list_path` | 免登录接口列表 |
-| `login_failed_limit` | 登录失败次数限制 |
-| `login_lock_time` | 登录锁定时间(分钟) |
-| `token_expire_minutes` | Token 过期时间(分钟) |
-| `refresh_token_expire_days` | Refresh Token 过期天数 |
-| `password_expire_days` | 密码有效期(天) |
-| `password_min_length` | 密码最小长度 |
-| `captcha_enable` | 是否启用验证码 |
-| `operation_log_enable` | 是否记录操作日志 |
-| `operation_log_retention_days` | 操作日志保留天数 |
-| `login_log_retention_days` | 登录日志保留天数 |
-| `file_upload_max_size` | 文件上传大小限制(MB) |
-| `ip_location_enable` | 是否启用 IP 归属地查询 |
-| `scheduler_status` | 调度器状态 |
-
----
-
-### 3.11 `tf_sys_notice` 通知公告表
+### 3.8 `tf_sys_notice` 通知公告表
 
 系统通知与公告内容管理。
 
@@ -510,7 +364,7 @@ tf_sys_dict_type  ──────►  tf_sys_dict_data
 
 ---
 
-### 3.12 `tf_sys_log` 操作日志表(单表双视图)
+### 3.9 `tf_sys_log` 操作日志表(单表双视图)
 
 统一的日志表,通过 `login_type` 区分操作日志 / 登录日志 / 登出日志,前端按此字段呈现不同视图。
 
@@ -557,7 +411,7 @@ tf_sys_dict_type  ──────►  tf_sys_dict_data
 
 ---
 
-### 3.13 `tf_example_demo` 案例演示表
+### 3.10 `tf_example_demo` 案例演示表
 
 代码生成器示例 / Demo 数据表,展示各种字段类型的标准用法。
 
@@ -635,14 +489,7 @@ ThinkForge Lite 的业务表统一包含以下通用字段,用于审计、软删
 | 3 | BUTTON | 按钮(权限点,不渲染菜单) |
 | 4 | EXTLINK | 外部链接 |
 
-### 5.2 `tf_platform_menu.scope` 可见范围
-
-| 值 | 说明 |
-| --- | --- |
-| `platform` | 仅平台可见 |
-| `tenant` | 租户可用 |
-
-### 5.3 `tf_sys_user.gender` 性别
+### 5.2 `tf_sys_user.gender` 性别
 
 | 值 | 说明 |
 | --- | --- |
@@ -650,9 +497,9 @@ ThinkForge Lite 的业务表统一包含以下通用字段,用于审计、软删
 | `1` | 女 |
 | `2` | 未知 |
 
-### 5.4 通用 `status` 状态字段
+### 5.3 通用 `status` 状态字段
 
-适用于 `tf_sys_user` / `tf_sys_role` / `tf_sys_dept` / `tf_sys_position` / `tf_platform_menu` / `tf_sys_dict_type` / `tf_sys_dict_data` / `tf_sys_params` / `tf_sys_notice`。
+适用于 `tf_sys_user` / `tf_sys_role` / `tf_sys_dept` / `tf_sys_position` / `tf_platform_menu` / `tf_sys_notice`。
 
 | 值 | 说明 |
 | --- | --- |
@@ -661,14 +508,14 @@ ThinkForge Lite 的业务表统一包含以下通用字段,用于审计、软删
 
 > 注: schema 注释中部分表写作"启动",语义等同"启用"。
 
-### 5.5 `tf_sys_notice.notice_type` 公告类型
+### 5.4 `tf_sys_notice.notice_type` 公告类型
 
 | 值 | 说明 |
 | --- | --- |
 | `1` | 通知 |
 | `2` | 公告 |
 
-### 5.6 `tf_sys_log.login_type` 日志类型
+### 5.5 `tf_sys_log.login_type` 日志类型
 
 | 值 | 说明 |
 | --- | --- |
@@ -676,7 +523,7 @@ ThinkForge Lite 的业务表统一包含以下通用字段,用于审计、软删
 | `login` | 登录日志 |
 | `logout` | 登出日志 |
 
-### 5.7 `tf_sys_role.data_scope` 数据权限范围
+### 5.6 `tf_sys_role.data_scope` 数据权限范围
 
 | 值 | 说明 |
 | --- | --- |
@@ -686,19 +533,12 @@ ThinkForge Lite 的业务表统一包含以下通用字段,用于审计、软删
 | 4 | 全部 |
 | 5 | 自定义 |
 
-### 5.8 `tf_example_demo.bool_val` 布尔值
+### 5.7 `tf_example_demo.bool_val` 布尔值
 
 | 值 | 说明 |
 | --- | --- |
 | 1 | 是 |
 | 0 | 否 |
-
-### 5.9 `tf_sys_params.config_type` 是否系统内置
-
-| 值 | 说明 |
-| --- | --- |
-| 1 (True) | 系统内置 |
-| 0 (False) | 用户自定义 |
 
 ---
 

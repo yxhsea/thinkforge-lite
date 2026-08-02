@@ -69,24 +69,16 @@ export function useSettingsHandlers() {
     // 显示菜单按钮
     menuButton: createToggleHandler(() => settingStore.setButton()),
 
-    // 显示快速入口
-    fastEnter: createToggleHandler(() => settingStore.setFastEnter()),
-
     // 显示刷新按钮
     refreshButton: createToggleHandler(() => settingStore.setShowRefreshButton()),
 
     // 显示面包屑
     crumbs: createToggleHandler(() => settingStore.setCrumbs()),
 
-    // 显示语言切换
-    language: createToggleHandler(() => settingStore.setLanguage()),
-
     /** 桌面工具栏（与旧版持久化项对齐，走 updateSetting） */
     menuSearch: () => settingStore.updateSetting("showMenuSearch", !settingStore.showMenuSearch),
     fullscreenTool: () =>
       settingStore.updateSetting("showFullscreen", !settingStore.showFullscreen),
-    layoutSizeTool: () =>
-      settingStore.updateSetting("showSizeSelect", !settingStore.showSizeSelect),
     notificationTool: () =>
       settingStore.updateSetting("showNotification", !settingStore.showNotification),
 

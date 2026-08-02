@@ -69,11 +69,11 @@ const CONFIG_ITEMS: ConfigItem[] = [
   { comment: "菜单风格", key: "menuThemeType", enumMap: ENUM_MAPS.menuTheme },
   { comment: "系统主题颜色", key: "systemThemeColor" },
   { comment: "是否显示菜单按钮", key: "showMenuButton" },
-  { comment: "是否显示快速入口", key: "showFastEnter" },
+  
   { comment: "是否显示刷新按钮", key: "showRefreshButton" },
   { comment: "是否显示面包屑", key: "showCrumbs" },
   { comment: "是否显示工作台标签", key: "showWorkTab" },
-  { comment: "是否显示语言切换", key: "showLanguage" },
+  
   { comment: "是否显示进度条", key: "showNprogress" },
   { comment: "是否显示设置引导", key: "showSettingGuide" },
   { comment: "是否显示节日文本", key: "showFestivalText" },

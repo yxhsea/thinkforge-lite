@@ -17,6 +17,7 @@ Route::group('api/v1', function () {
         Route::get ('auth/captcha/get',     'api.v1.system.Auth/captcha');
         Route::post('auth/token/refresh',   'api.v1.system.Auth/refresh');
         Route::post('auth/logout',          'api.v1.system.Auth/logout');
+        Route::get ('auth/logout',          'api.v1.system.Auth/logout');
         Route::get ('auth/tenants',         'api.v1.system.Auth/tenants');
         Route::post('auth/select-tenant',   'api.v1.system.Auth/selectTenant');
 
@@ -56,33 +57,6 @@ Route::group('api/v1', function () {
         Route::put   ('position/update/:id',        'api.v1.system.PositionController/update');
         Route::delete('position/delete',            'api.v1.system.PositionController/delete');
         Route::patch ('position/status/batch',      'api.v1.system.PositionController/statusBatch');
-
-        // Dict Type
-        Route::get   ('dict/type/list',            'api.v1.system.DictController/typeList');
-        Route::get   ('dict/type/optionselect',    'api.v1.system.DictController/typeOptionSelect');
-        Route::get   ('dict/type/detail/:id',      'api.v1.system.DictController/typeDetail');
-        Route::post  ('dict/type/create',          'api.v1.system.DictController/typeCreate');
-        Route::put   ('dict/type/update/:id',      'api.v1.system.DictController/typeUpdate');
-        Route::delete('dict/type/delete',          'api.v1.system.DictController/typeDelete');
-        Route::patch ('dict/type/status/batch',    'api.v1.system.DictController/typeStatusBatch');
-
-        // Dict Data
-        Route::get   ('dict/data/list',            'api.v1.system.DictController/dataList');
-        Route::get   ('dict/data/detail/:id',      'api.v1.system.DictController/dataDetail');
-        Route::post  ('dict/data/create',          'api.v1.system.DictController/dataCreate');
-        Route::put   ('dict/data/update/:id',      'api.v1.system.DictController/dataUpdate');
-        Route::delete('dict/data/delete',          'api.v1.system.DictController/dataDelete');
-        Route::patch ('dict/data/status/batch',    'api.v1.system.DictController/dataStatusBatch');
-        Route::get   ('dict/data/info/:dict_type', 'api.v1.system.DictController/dataInfo');
-
-        // Params（系统参数配置，info 公开无需 token）
-        Route::get   ('param/info',                'api.v1.system.ParamController/info');
-        Route::get   ('param/list',                'api.v1.system.ParamController/list');
-        Route::get   ('param/detail/:id',          'api.v1.system.ParamController/detail');
-        Route::post  ('param/create',              'api.v1.system.ParamController/create');
-        Route::put   ('param/update/:id',          'api.v1.system.ParamController/update');
-        Route::delete('param/delete',              'api.v1.system.ParamController/delete');
-        Route::patch ('param/status/batch',        'api.v1.system.ParamController/statusBatch');
 
         // Notice
         Route::get   ('notice/panel',         'api.v1.system.NoticeController/panel');

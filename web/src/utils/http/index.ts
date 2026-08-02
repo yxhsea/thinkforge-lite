@@ -302,7 +302,7 @@ request.interceptors.response.use(
       "code" in data &&
       typeof (data as ApiResponse).code === "number";
 
-    if ((status === 401 && !hasApiCode) || data?.code === ResultEnum.TOKEN_EXPIRED) {
+    if (status === 401 || data?.code === ResultEnum.TOKEN_EXPIRED) {
       const config = error.config as InternalAxiosRequestConfig | undefined;
 
       // 若 refresh 接口自身返回 401，不在此处跳转登录 ——

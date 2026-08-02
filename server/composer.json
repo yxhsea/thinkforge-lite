@@ -26,7 +26,7 @@
         "topthink/framework": "^8.0",
         "topthink/think-orm": "^4.0",
         "topthink/think-filesystem": "^2.0|^3.0",
-        "firebase/php-jwt": "^7.1",
+        "firebase/php-jwt": "^6.0",
         "topthink/think-multi-app": "^1.1"
     },
     "require-dev": {
@@ -44,6 +44,8 @@
     "config": {
         "preferred-install": "dist"
     },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
     "scripts": {
         "post-autoload-dump": [
             "@php think service:discover",
